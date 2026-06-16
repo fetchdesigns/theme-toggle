@@ -28,6 +28,7 @@ This sets your `data-theme="light/dark"` attribute in your `<html>` tag.
 
 ```tsx
 // app/root.tsx
+import { useEffect } from 'react';
 import { ThemeScript, getThemeFromCookie } from '@fetchdesigns/theme-toggle-react-router'; // ← Import
 import type { LoaderFunctionArgs } from 'react-router';
 
@@ -38,11 +39,15 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { theme } = useLoaderData<typeof loader>();
+
+  useEffect(() => {
+    document.documentElement.classList.add('js-loaded'); // ← Enables CSS transitions after hydration
+  }, []);
   
   return (
-    <html lang="en" data-theme={theme || undefined}> {/* ← Add data-theme attribute */}
+    <html lang="en" data-theme={theme || undefined} suppressHydrationWarning> {/* ← suppressHydrationWarning prevents React from overwriting data-theme set by ThemeScript */}
       <head>
-        <ThemeScript /> {/* ← Add before CSS loads */}
+        <ThemeScript /> {/* ← Must be before <Links /> so it runs before CSS loads */}
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
@@ -255,6 +260,13 @@ import '@fetchdesigns/theme-toggle-react-router/dist/styles.css'
 Your CSS should use the `data-theme` attribute for theming:
 
 ```css
+/* Default (light) — color-scheme tells the browser to use light native UI before JS runs */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --text: #000000;
+}
+
 :root[data-theme="light"] {
   --bg: #ffffff;
   --text: #000000;
@@ -271,6 +283,12 @@ Your CSS should use the `data-theme` attribute for theming:
     --bg: #000000;
     --text: #ffffff;
   }
+}
+
+/* Scope transitions to after JS hydration to prevent flash on first load.
+   The js-loaded class is added by the useEffect in step 1. */
+.js-loaded body {
+  transition: background 0.3s ease, color 0.3s ease;
 }
 ```
 
@@ -510,11 +528,12 @@ Define these in your CSS:
 
 ## How It Works
 
-1. **Server-Side:** `getThemeFromCookie()` reads the theme preference from cookie
-2. **Head Script:** `<ThemeScript>` runs before CSS loads and sets `data-theme` attribute
-3. **Component:** `<ThemeToggle>` shows neutral state (both icons) when no preference exists
-4. **Client-Side:** After JS loads, detects actual theme and updates UI
-5. **Interaction:** Clicking toggle updates immediately (optimistic) and saves to server
+1. **Server-Side:** `getThemeFromCookie()` reads the theme preference from cookie and sets `data-theme` on `<html>` before the page is sent
+2. **Head Script:** `<ThemeScript>` (placed before `<Links />`) runs synchronously before CSS is applied — for new users with no cookie it detects system preference and sets `data-theme` immediately
+3. **Hydration Guard:** `suppressHydrationWarning` on `<html>` prevents React from removing the `data-theme` attribute that ThemeScript set during SSR/hydration reconciliation
+4. **Transition Guard:** `useEffect` adds the `js-loaded` class after hydration is stable; scoping CSS transitions to `.js-loaded body` means no animated flash can occur during the initial load sequence
+5. **Component:** `<ThemeToggle>` shows neutral state (both icons) when no preference exists
+6. **Interaction:** Clicking toggle updates immediately (optimistic) and saves preference to the server via cookie
 
 ## TypeScript
 

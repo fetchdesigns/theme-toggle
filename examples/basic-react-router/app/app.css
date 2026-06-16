@@ -20,8 +20,11 @@
     background: var(--bg-gradient);
     background-attachment: fixed;
     color: var(--text-primary);
-    transition: background 0.3s ease, color 0.3s ease;
     line-height: 1.6;
+  }
+
+  .js-loaded body {
+    transition: background 0.3s ease, color 0.3s ease;
   }
 
   h1 {
@@ -51,6 +54,7 @@
 
 /* Theme CSS Variables - Set defaults for system preference FIRST to prevent FOUC */
 :root {
+  color-scheme: light;
   --bg-primary: #ffffff;
   --bg-secondary: #f5f5f5;
   --bg-card: #ffffff;

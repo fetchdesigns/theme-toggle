@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLoaderData } from 'react-router';
 import { ThemeScript, getThemeFromCookie } from '@fetchdesigns/theme-toggle-react-router';
 import Header from './components/Header';
@@ -21,14 +22,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function Root() {
   const { theme } = useLoaderData<typeof loader>();
 
+  useEffect(() => {
+    document.documentElement.classList.add('js-loaded');
+  }, []);
+
   return (
-    <html lang="en" data-theme={theme || undefined}>
+    <html lang="en" data-theme={theme || undefined} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
-        <Links />
         <ThemeScript />
+        <Links />
       </head>
       <body>
         <Header theme={theme} />
