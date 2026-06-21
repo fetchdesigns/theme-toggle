@@ -20,16 +20,16 @@
     "prepare": "husky"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.29.7",
-    "@commitlint/cli": "^20.1.0",
-    "@commitlint/config-conventional": "^20.0.0",
-    "@types/node": "^22.0.0",
-    "eslint": "^9.0.0",
+    "@changesets/cli": "^2.31.0",
+    "@commitlint/cli": "^20.5.3",
+    "@commitlint/config-conventional": "^20.5.3",
+    "@types/node": "^22.20.0",
+    "eslint": "^9.39.4",
     "husky": "^9.1.7",
-    "prettier": "^3.2.5",
-    "tsup": "^8.0.0",
-    "typescript": "^5.4.5",
-    "vitest": "^3.2.4"
+    "prettier": "^3.8.4",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.6"
   },
   "engines": {
     "node": ">=18.0.0",
