@@ -48,5 +48,10 @@
     "monorepo"
   ],
   "author": "Fetch Designs",
-  "license": "MIT"
+  "license": "MIT",
+  "pnpm": {
+    "overrides": {
+      "esbuild": ">=0.28.1"
+    }
+  }
 }
