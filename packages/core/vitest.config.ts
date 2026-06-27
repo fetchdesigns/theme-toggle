@@ -8,11 +8,7 @@ export default defineConfig({
     },
     globals: true,
     pool: 'forks',
-    poolOptions: {
-      forks: {
-        execArgv: ['--no-experimental-webstorage'],
-      },
-    },
+    execArgv: ['--no-experimental-webstorage'],
   },
 });
 
