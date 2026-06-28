@@ -260,7 +260,7 @@ import '@fetchdesigns/theme-toggle-react-router/dist/styles.css'
 Your CSS should use the `data-theme` attribute for theming:
 
 ```css
-/* Default (light) — color-scheme tells the browser to use light native UI before JS runs */
+/* Default (light): color-scheme tells the browser to use light native UI before JS runs */
 :root {
   color-scheme: light;
   --bg: #ffffff;
@@ -529,7 +529,7 @@ Define these in your CSS:
 ## How It Works
 
 1. **Server-Side:** `getThemeFromCookie()` reads the theme preference from cookie and sets `data-theme` on `<html>` before the page is sent
-2. **Head Script:** `<ThemeScript>` (placed before `<Links />`) runs synchronously before CSS is applied — for new users with no cookie it detects system preference and sets `data-theme` immediately
+2. **Head Script:** `<ThemeScript>` (placed before `<Links />`) runs synchronously before CSS is applied; for new users with no cookie it detects system preference and sets `data-theme` immediately
 3. **Hydration Guard:** `suppressHydrationWarning` on `<html>` prevents React from removing the `data-theme` attribute that ThemeScript set during SSR/hydration reconciliation
 4. **Transition Guard:** `useEffect` adds the `js-loaded` class after hydration is stable; scoping CSS transitions to `.js-loaded body` means no animated flash can occur during the initial load sequence
 5. **Component:** `<ThemeToggle>` shows neutral state (both icons) when no preference exists
