@@ -25,7 +25,7 @@ function NavAnchor({ href, label }: { href: string; label: string }) {
     <a
       href={href}
       onClick={handleClick}
-      className={`no-underline font-medium transition-colors pb-1 border-b-2 ${
+      className={`no-underline font-medium transition-colors py-1 border-b-2 ${
         isActive ? 'text-accent border-accent' : 'border-transparent hover:text-accent'
       }`}
     >
