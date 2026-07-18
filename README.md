@@ -11,9 +11,9 @@ A theme toggle that is both accessible and progressively enhanced to work with a
 
 See working examples in the [examples/](./examples) directory:
 
-- **[React Router Example](./examples/basic-react-router)** - Minimal setup demonstrating core features ([Live Demo](https://fetchdesigns-theme-toggle.vercel.app/))
+- **[React Router Example](./examples/basic-react-router)** - Minimal setup demonstrating core features ([Live Demo](https://theme-toggle.fetchdesigns.com/))
 
-> 📖 **The [live demo](https://fetchdesigns-theme-toggle.vercel.app/) doubles as a docs site.** it renders the `react-router` package's docs in-page with a navigable table of contents, so it's the easiest way to browse the full API and usage guide.
+> 📖 **The [live demo](https://theme-toggle.fetchdesigns.com/) doubles as a docs site.** it renders the `react-router` package's docs in-page with a navigable table of contents, so it's the easiest way to browse the full API and usage guide.
 
 ## Features
 
