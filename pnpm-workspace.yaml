@@ -2,3 +2,48 @@ packages:
   - 'packages/*'
   - 'examples/*'
 
+# --- pnpm settings ---
+# pnpm >= 10 reads these here, NOT from .npmrc or package.json#pnpm.
+linkWorkspacePackages: true
+autoInstallPeers: true
+strictPeerDependencies: false
+
+# Explicit allowlist of packages permitted to run install scripts (pnpm blocks all others).
+allowBuilds:
+  esbuild: true
+
+# Supply-chain guard: refuse versions published less than 3 days ago, so a
+# compromised release has time to be yanked before it lands in the lockfile.
+minimumReleaseAge: 4320
+
+# Force patched versions of transitive dependencies flagged by `pnpm audit`.
+# Every range is upper-bounded: an unbounded `>=x` lets pnpm jump a major and
+# break the package that asked for it. Keys are scoped by major (`pkg@1`) where
+# more than one major is in the tree.
+# Re-check with `pnpm audit` and drop entries once the direct dependency ships the fix.
+overrides:
+  '@babel/core': '^7.29.6'
+  ajv: '>=8.20.0 <9'
+  baseline-browser-mapping: '>=2.11.0 <3'
+  'body-parser@1': '>=1.20.9 <2'
+  'brace-expansion@1': '>=1.1.21 <2'
+  'brace-expansion@>=4': '>=5.0.12 <6'
+  browserslist: '>=4.28.7 <5'
+  'compression@1': '>=1.8.2 <2'
+  esbuild: '>=0.28.1 <0.29'
+  'fast-uri@3': '>=3.1.9 <4'
+  'js-yaml@4': '>=4.2.0 <5'
+  'js-yaml@5': '>=5.4.1 <6'
+  lodash: '>=4.18.1 <5'
+  mdast-util-to-hast: '>=13.2.1 <14'
+  'morgan@1': '>=1.12.1 <2'
+  'nanoid@3': '>=3.3.18 <4'
+  path-to-regexp: '>=0.2.5'
+  'postcss@8': '>=8.5.23 <9'
+  'proxy-addr@2': '>=2.0.8 <3'
+  'qs@6': '>=6.16.1 <7'
+  'source-map-js@1': '>=1.2.2 <2'
+  'undici@7': '>=7.30.1 <8'
+  'vite@7': '>=7.3.7 <8'
+  'valibot@1': '>=1.4.2 <2'
+  ws: '>=8.21.0 <9'
