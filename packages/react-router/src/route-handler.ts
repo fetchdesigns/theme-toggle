@@ -20,8 +20,37 @@ export interface ThemeActionOptions {
 }
 
 /**
+ * Resolve the submitted `redirectTo` to a safe, same-origin path.
+ *
+ * `redirectTo` arrives from form data, so it is attacker-controlled: without
+ * this check the theme route is an open redirect that any site can aim at its
+ * own domain. Only a single-slash absolute path is accepted; anything else
+ * falls back to the configured default.
+ *
+ * @param value - Raw `redirectTo` value from the submitted form
+ * @param fallback - Path to use when the value is missing or unsafe
+ * @returns A same-origin path safe to pass to `redirect()`
+ */
+function resolveRedirect(value: FormDataEntryValue | null, fallback: string): string {
+  if (typeof value !== 'string' || value === '') return fallback;
+
+  // Strip control characters before validating: browsers drop them from URLs,
+  // so "/\n/evil.com" would otherwise pass the check below and then resolve to
+  // the protocol-relative "//evil.com". Backslashes normalise to slashes for
+  // the same reason.
+  // eslint-disable-next-line no-control-regex
+  const cleaned = value.replace(/[\u0000-\u001F\u007F]/g, '').replace(/\\/g, '/');
+
+  // Must be an absolute path ("/dashboard"), never an absolute URL
+  // ("https://evil.com") or a protocol-relative URL ("//evil.com").
+  if (!cleaned.startsWith('/') || cleaned.startsWith('//')) return fallback;
+
+  return cleaned;
+}
+
+/**
  * Creates an action handler for the theme route
- * 
+ *
  * @example
  * ```typescript
  * // app/routes/theme.tsx
@@ -46,7 +75,7 @@ export function createThemeActionHandler(options?: ThemeActionOptions) {
     const themeCookie = createThemeCookie(cookieName);
     const formData = await request.formData();
     const themeValue = formData.get('theme');
-    const redirectTo = formData.get('redirectTo') || defaultRedirect;
+    const redirectTo = resolveRedirect(formData.get('redirectTo'), defaultRedirect);
     
     let theme: Theme;
     
@@ -64,7 +93,7 @@ export function createThemeActionHandler(options?: ThemeActionOptions) {
     const cookieHeader = await themeCookie.setTheme(theme);
     
     // Redirect back to where they came from
-    return redirect(redirectTo as string, {
+    return redirect(redirectTo, {
       status: 303,
       headers: {
         'Set-Cookie': cookieHeader,

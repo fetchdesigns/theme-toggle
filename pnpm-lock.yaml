@@ -145,7 +145,7 @@ importers:
   packages/react-router:
     dependencies:
       '@fetchdesigns/theme-toggle-core':
-        specifier: '*'
+        specifier: workspace:^
         version: link:../core
     devDependencies:
       '@testing-library/jest-dom':
