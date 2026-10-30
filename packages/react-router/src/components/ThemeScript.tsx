@@ -19,7 +19,24 @@ interface Props {
   cookieName?: string;
 }
 
+/**
+ * Cookie names permitted by {@link ThemeScript}.
+ *
+ * The name is interpolated into an inline script body, so it is restricted to
+ * characters that cannot terminate a string, close the `<script>` tag, or act
+ * as a regular expression metacharacter. This is a subset of what RFC 6265
+ * allows, which is deliberate: it keeps the generated script unambiguous.
+ */
+const SAFE_COOKIE_NAME = /^[A-Za-z0-9_-]+$/;
+
 export function ThemeScript({ cookieName = 'theme' }: Props = {}) {
+  if (!SAFE_COOKIE_NAME.test(cookieName)) {
+    throw new Error(
+      `ThemeScript: invalid cookieName ${JSON.stringify(cookieName)}. ` +
+        'Cookie names may only contain letters, numbers, underscores, and hyphens.'
+    );
+  }
+
   // This script runs synchronously before CSS loads
   const script = `
     (function() {
@@ -44,7 +61,7 @@ export function ThemeScript({ cookieName = 'theme' }: Props = {}) {
         }
       }
       
-      const themeCookie = getCookie('${cookieName}');
+      const themeCookie = getCookie(${JSON.stringify(cookieName)});
       const theme = themeCookie || getSystemTheme();
       
       // Apply theme immediately (before CSS loads)
