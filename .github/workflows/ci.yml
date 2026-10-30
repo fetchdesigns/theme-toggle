@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Dependency advisories land without anyone pushing, so re-audit on a timer.
+  schedule:
+    - cron: '0 6 * * 1'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # --frozen-lockfile is what Vercel runs. Keeping it here means a
+      # lockfile or pnpm-settings drift fails CI before it fails a deploy.
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm -r --filter './packages/*' typecheck
+
+      - name: Test
+        run: pnpm -r --filter './packages/*' test
+
+      - name: Build packages
+        run: pnpm -r --filter './packages/*' build
+
+      # Catches a package that builds but ships a broken or incomplete tarball.
+      - name: Check publishable contents
+        run: pnpm -r --filter './packages/*' exec npm pack --dry-run
+
+      - name: Build example
+        run: pnpm --filter basic-react-router-example build
+
+  audit:
+    name: Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Audit
+        run: pnpm audit --audit-level moderate

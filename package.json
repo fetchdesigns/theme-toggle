@@ -2,6 +2,7 @@
   "name": "@fetchdesigns/theme-toggle-monorepo",
   "version": "0.0.0",
   "private": true,
+  "packageManager": "pnpm@11.24.0",
   "description": "Theme toggle components for React frameworks - monorepo",
   "type": "module",
   "workspaces": [
